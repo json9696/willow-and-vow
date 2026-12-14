@@ -1,4 +1,4 @@
-# Elena & Co. Wedding Photography Website
+# Willow & Vow Wedding Photography Website
 
 A premium, fully responsive wedding photography website built with React, Vite, and Tailwind CSS. Features an elegant, romantic editorial aesthetic with sophisticated typography, beautiful photography, and smooth animations.
 
