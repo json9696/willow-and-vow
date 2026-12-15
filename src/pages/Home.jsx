@@ -1,77 +1,60 @@
-import React from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { fadeInUp, staggerContainer, fadeItem } from '../lib/animations';
+import React, { useEffect, useRef } from 'react';
+import Hero from '../components/Hero';
 import { Link } from 'react-router-dom';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export default function Home() {
-  const { scrollYProgress } = useScroll();
-  const parallaxY = useTransform(scrollYProgress, [0, 1], ['0%', '20%']);
+  const sectionRef = useRef(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray('.gsap-reveal').forEach((node) => {
+        gsap.fromTo(
+          node,
+          { opacity: 0, y: 40 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 1.1,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: node, start: 'top 82%', once: true },
+          }
+        );
+      });
+    }, el);
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <div className="bg-ivory overflow-x-hidden">
-      {/* Cinematic Hero — high-res Unsplash (1600w source verified) */}
-      <section className="relative h-screen overflow-hidden flex items-center justify-center">
-        <motion.img
-          style={{ y: parallaxY }}
-          src="https://images.unsplash.com/photo-1519741497674-611481863552?w=2000&q=85&auto=format&fit=crop"
-          alt="Bride and groom in golden light"
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-charcoal/30" />
-
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          variants={staggerContainer}
-          className="relative z-10 text-center px-8"
-        >
-          <motion.span variants={fadeItem} className="editorial-label text-gold">
-            Editorial Wedding Photography
-          </motion.span>
-          <motion.h1
-            variants={fadeItem}
-            className="text-white text-7xl md:text-9xl lg:text-[12rem] font-editorial font-light italic leading-none mb-8 tracking-tight"
-          >
-            Willow &amp; Vow
-          </motion.h1>
-          <motion.p
-            variants={fadeItem}
-            className="text-white/90 text-lg md:text-xl max-w-2xl mx-auto mb-12 font-light leading-relaxed"
-          >
-            Fine-art photography distinguished by cinematic light and honest
-            emotion—an heirloom archive of your beginning.\n          </motion.p>
-          <motion.div variants={fadeItem}>
-            <Link to="/portfolio" className="btn-gold">
-              View the Stories
-            </Link>
-          </motion.div>
-        </motion.div>
-      </section>
+    <div className="bg-ivory overflow-x-hidden" ref={sectionRef}>
+      <Hero />
 
       {/* Editorial Statement */}
-      <section className="py-32 px-8 max-w-5xl mx-auto text-center">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          variants={fadeInUp}
-          viewport={{ once: true, margin: '-100px' }}
-        >
+      <section className="py-28 md:py-36 px-6 max-w-5xl mx-auto text-center gsap-reveal">
+        <div>
           <span className="editorial-label">Our Philosophy</span>
-          <h2 className="text-5xl md:text-7xl font-editorial font-light italic text-charcoal mb-8">
+          <h2 className="text-4xl md:text-6xl font-editorial font-light italic text-charcoal mb-8 text-balance">
             Capturing Love with an Editorial Eye
           </h2>
-          <p className="text-lg text-slate leading-relaxed max-w-3xl mx-auto">
+          <p className="text-lg text-slate leading-relaxed max-w-2xl mx-auto [text-wrap:pretty]">
             True luxury is honesty. We approach weddings as artists and
             witnesses—quietly present, never intrusive—until the moments that
             matter reveal themselves. The result is not a set of poses, but a
             film strip of your day as it truly felt: the trembling breath before
             vows, the laughter between tears, the last light of the day falling on a new beginning.
           </p>
-        </motion.div>
+        </div>
       </section>
 
-      {/* Featured Stories — verified Unsplash IDs */}
-      <section className="py-24 px-8g bg-beige">
+      {/* Featured Stories */}
+      <section className="py-24 px-8 bg-beige gsap-reveal">
         <div className="max-w-7xl mx-auto">
           <div className="section-header">
             <span className="editorial-label">Featured Weddings</span>
@@ -79,26 +62,24 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-            {stories.map((story, i) => (
-              <motion.div
+            {stories.map((story) => (
+              <Link
                 key={story.id}
-                initial="hidden"
-                whileInView="visible"
-                variants={fadeItem}
-                viewport={{ once: true }}
-                className="group cursor-pointer"
+                to={`/gallery/${story.hrefId}`}
+                className="group block"
               >
                 <div className="overflow-hidden aspect-[3/4] relative mb-6">
                   <img
                     src={story.img}
                     alt={story.title}
-                    className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-charcoal/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-charcoal/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 </div>
                 <h3 className="text-3xl font-editorial text-center mb-2 text-charcoal">{story.title}</h3>
                 <p className="text-xs uppercase tracking-[0.2em] text-slate text-center">{story.location}</p>
-              </motion.div>
+              </Link>
             ))}
           </div>
           <div className="flex justify-center mt-20">
@@ -108,23 +89,17 @@ export default function Home() {
       </section>
 
       {/* Testimonial / Quote Section */}
-      <section className="py-32 bg-charcoal text-ivory text-center px-8">
-        <motion.blockquote
-          initial="hidden"
-          whileInView="visible"
-          variants={fadeInUp}
-          viewport={{ once: true }}
-          className="max-w-4xl mx-auto"
-        >
+      <section className="py-28 md:py-36 bg-charcoal text-ivory text-center px-6 gsap-reveal">
+        <blockquote className="max-w-4xl mx-auto">
           <span className="editorial-label block text-gold mb-8">Client Love</span>
-          <p className="text-3xl md:text-5xl font-editorial font-light italic leading-snug mb-8">
+          <p className="text-3xl md:text-4xl font-editorial font-light italic leading-snug mb-8 [text-wrap:balance]">
             "They didn't just photograph our wedding; they painted it. Every
             frame feels like a still from a film we'll watch for the rest of our lives."
           </p>
           <cite className="uppercase tracking-widest text-xs not-italic text-gold">
             — Sophia &amp; Marcus, San Francisco
           </cite>
-        </motion.blockquote>
+        </blockquote>
       </section>
     </div>
   );
@@ -133,18 +108,21 @@ export default function Home() {
 const stories = [
   {
     id: 1,
+    hrefId: 'w1',
     title: 'Sophia & Marcus',
     location: 'San Francisco, California',
     img: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=1200&q=85&auto=format&fit=crop',
   },
   {
     id: 2,
+    hrefId: 'w2',
     title: 'Elena & Julian',
     location: 'Brooklyn, New York',
     img: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1200&q=85&auto=format&fit=crop',
   },
   {
     id: 3,
+    hrefId: 'w3',
     title: 'Clara & Alexander',
     location: 'Big Sur, California',
     img: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=1200&q=85&auto=format&fit=crop',

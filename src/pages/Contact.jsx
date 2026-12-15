@@ -297,7 +297,7 @@ export default function Contact() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-4.5 bg-gold text-base font-medium rounded-full text-base hover:bg-gold-dark transition-all duration-300 shadow-xl disabled:opacity-50"
+                className="w-full py-4 bg-gold text-charcoal font-medium text-xs uppercase tracking-[0.25em] hover:bg-charcoal hover:text-ivory transition-all duration-300 shadow-xl disabled:opacity-50"
               >
                 {submitting ? 'Sending Inquiry...' : 'Send Wedding Inquiry'}
               </button>
